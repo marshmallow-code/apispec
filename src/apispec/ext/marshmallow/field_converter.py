@@ -339,11 +339,28 @@ class FieldConverterMixin:
             else ("x-minimum", "x-maximum")
         )
 
+        bounds = make_min_max_attributes(validators, min_attr, max_attr)
         # Serialize min/max values with the field to which the validator is applied
-        return {
-            k: field._serialize(v, None, None)
-            for k, v in make_min_max_attributes(validators, min_attr, max_attr).items()
-        }
+        attributes = {k: field._serialize(v, None, None) for k, v in bounds.items()}
+
+        if min_attr == "minimum":
+            for attr, bound_attr, exclusive_attr in (
+                ("min", "minimum", "exclusiveMinimum"),
+                ("max", "maximum", "exclusiveMaximum"),
+            ):
+                if bound_attr not in bounds or not any(
+                    not getattr(validator, f"{attr}_inclusive", True)
+                    and getattr(validator, attr) == bounds[bound_attr]
+                    for validator in validators
+                ):
+                    continue
+                if (self.openapi_version.major, self.openapi_version.minor) >= (3, 1):
+                    # OpenAPI 3.1 (JSON Schema 2020-12): the exclusive bound is a number
+                    attributes[exclusive_attr] = attributes.pop(bound_attr)
+                else:
+                    # OpenAPI 2.0 and 3.0: a boolean modifier of the bound
+                    attributes[exclusive_attr] = True
+        return attributes
 
     def field2length(
         self, field: marshmallow.fields.Field, **kwargs: typing.Any
