@@ -1,6 +1,16 @@
 Changelog
 ---------
 
+6.11.0 (unreleased)
+*******************
+
+Bug fixes:
+
+- Honor ``min_inclusive=False`` and ``max_inclusive=False`` of ``validate.Range``
+  in ``field2range``: emit ``exclusiveMinimum`` / ``exclusiveMaximum`` (a number
+  in OpenAPI 3.1, a boolean next to ``minimum`` / ``maximum`` before) instead of
+  an inclusive bound.
+
 6.10.1 (2026-11-03)
 *******************
 

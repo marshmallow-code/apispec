@@ -406,6 +406,69 @@ def test_field_with_range_string_type(spec_fixture, field):
     assert isinstance(res["type"], str)
 
 
+@pytest.mark.parametrize("field", (fields.Float, fields.Integer))
+def test_field_with_range_exclusive_bounds(spec_fixture, field):
+    field = field(
+        validate=validate.Range(min=1, max=10, min_inclusive=False, max_inclusive=False)
+    )
+    res = spec_fixture.openapi.field2property(field)
+    if (
+        spec_fixture.openapi.openapi_version.major,
+        spec_fixture.openapi.openapi_version.minor,
+    ) >= (3, 1):
+        assert res["exclusiveMinimum"] == 1
+        assert res["exclusiveMaximum"] == 10
+        assert "minimum" not in res
+        assert "maximum" not in res
+    else:
+        assert res["minimum"] == 1
+        assert res["exclusiveMinimum"] is True
+        assert res["maximum"] == 10
+        assert res["exclusiveMaximum"] is True
+
+
+def test_field_with_range_only_one_exclusive_bound(spec_fixture):
+    field = fields.Float(validate=validate.Range(min=0, max=1, min_inclusive=False))
+    res = spec_fixture.openapi.field2property(field)
+    assert res["maximum"] == 1
+    assert "exclusiveMaximum" not in res
+    if spec_fixture.openapi.openapi_version.minor >= 1 and (
+        spec_fixture.openapi.openapi_version.major >= 3
+    ):
+        assert res["exclusiveMinimum"] == 0
+        assert "minimum" not in res
+    else:
+        assert res["minimum"] == 0
+        assert res["exclusiveMinimum"] is True
+
+
+def test_field_with_range_exclusive_bound_wins_over_an_equal_inclusive_one(
+    spec_fixture,
+):
+    field = fields.Float(
+        validate=[
+            validate.Range(min=0),
+            validate.Range(min=0, min_inclusive=False),
+        ]
+    )
+    res = spec_fixture.openapi.field2property(field)
+    assert "exclusiveMinimum" in res
+
+
+def test_field_with_range_exclusive_bound_looser_than_another_is_ignored(
+    spec_fixture,
+):
+    field = fields.Float(
+        validate=[
+            validate.Range(min=5),
+            validate.Range(min=0, min_inclusive=False),
+        ]
+    )
+    res = spec_fixture.openapi.field2property(field)
+    assert res["minimum"] == 5
+    assert "exclusiveMinimum" not in res
+
+
 @pytest.mark.parametrize("spec_fixture", ("3.1.0",), indirect=True)
 def test_field_with_range_type_list_with_number(spec_fixture):
     class NullableInteger(fields.Field):
