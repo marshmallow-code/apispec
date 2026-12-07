@@ -122,7 +122,7 @@ Here is an example that includes a `Server Object <https://github.com/OAI/OpenAP
         version=spec_version,
         openapi_version=openapi_version,
         plugins=(MarshmallowPlugin(),),
-        **settings
+        **settings,
     )
 
 
