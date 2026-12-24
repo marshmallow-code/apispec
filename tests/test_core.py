@@ -549,6 +549,24 @@ class TestComponents(RefsSchemaTestMixin):
         assert "Pet_2" in schemas
         assert schemas["Pet_2"]["properties"] == self.properties
 
+    def test_additional_properties_lazy(self, spec):
+        spec.components.schema("Entry", {"type": "string"}, lazy=True)
+        spec.components.schema(
+            "Directory", {"type": "object", "additionalProperties": "Entry"}
+        )
+        schemas = get_schemas(spec)
+        assert schemas["Entry"] == {"type": "string"}
+        assert schemas["Directory"]["additionalProperties"] == spec.components.get_ref(
+            "schema", "Entry"
+        )
+
+    @pytest.mark.parametrize("allowed", [True, False])
+    def test_boolean_additional_properties(self, spec, allowed):
+        spec.components.schema(
+            "Directory", {"type": "object", "additionalProperties": allowed}
+        )
+        assert get_schemas(spec)["Directory"]["additionalProperties"] is allowed
+
     def test_response_lazy(self, spec):
         response_1 = {"description": "Response 1"}
         response_2 = {"description": "Response 2"}

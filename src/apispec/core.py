@@ -350,9 +350,10 @@ class Components:
                     "schema", schema["properties"][key]
                 )
                 self._resolve_refs_in_schema(schema["properties"][key])
-        if "items" in schema:
-            schema["items"] = self.get_ref("schema", schema["items"])
-            self._resolve_refs_in_schema(schema["items"])
+        for key in ("items", "additionalProperties"):
+            if isinstance(schema.get(key), (dict, str)):
+                schema[key] = self.get_ref("schema", schema[key])
+                self._resolve_refs_in_schema(schema[key])
         for key in ("allOf", "oneOf", "anyOf"):
             if key in schema:
                 schema[key] = [self.get_ref("schema", s) for s in schema[key]]
