@@ -385,6 +385,11 @@ class TestComponents(RefsSchemaTestMixin):
         spec.components.schema("Pet", properties=self.properties, enum=enum)
         assert spec.to_dict() == yaml.safe_load(spec.to_yaml())
 
+    def test_to_yaml_does_not_modify_dump_kwargs(self, spec):
+        options = {"allow_unicode": True}
+        spec.to_yaml(options)
+        assert options == {"allow_unicode": True}
+
     def test_components_can_be_accessed_by_plugin_in_init_spec(self):
         class TestPlugin(BasePlugin):
             def init_spec(self, spec):
