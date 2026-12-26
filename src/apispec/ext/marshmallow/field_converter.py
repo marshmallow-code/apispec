@@ -313,7 +313,9 @@ class FieldConverterMixin:
                 elif "allOf" in ret:
                     attributes["anyOf"] = [*ret.pop("allOf"), {"type": "null"}]
                 elif "type" in ret:
-                    attributes["type"] = [*make_type_list(ret.get("type")), "null"]
+                    types = make_type_list(ret["type"])
+                    if "null" not in types:
+                        attributes["type"] = [*types, "null"]
         return attributes
 
     def field2range(self, field: marshmallow.fields.Field, ret) -> dict:

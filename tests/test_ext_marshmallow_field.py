@@ -298,6 +298,14 @@ def test_nullable_raw_field(spec_fixture):
         assert "type" not in res
 
 
+@pytest.mark.parametrize("spec_fixture", ("3.1.0",), indirect=True)
+@pytest.mark.parametrize("schema_type", ("null", ["null", "string"]))
+def test_nullable_field_with_explicit_null_type(spec_fixture, schema_type):
+    field = fields.Raw(allow_none=True, metadata={"type": schema_type})
+
+    assert spec_fixture.openapi.field2property(field) == {"type": schema_type}
+
+
 @pytest.mark.parametrize("spec_fixture", ("2.0", "3.0.0", "3.1.0"), indirect=True)
 def test_nested_nullable(spec_fixture):
     class Child(Schema):
