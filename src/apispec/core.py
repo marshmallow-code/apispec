@@ -361,6 +361,19 @@ class Components:
         if "not" in schema:
             schema["not"] = self.get_ref("schema", schema["not"])
             self._resolve_refs_in_schema(schema["not"])
+        if "additionalProperties" in schema and isinstance(
+            schema["additionalProperties"], (dict, str)
+        ):
+            schema["additionalProperties"] = self.get_ref(
+                "schema", schema["additionalProperties"]
+            )
+            self._resolve_refs_in_schema(schema["additionalProperties"])
+        if "patternProperties" in schema:
+            for key in schema["patternProperties"]:
+                schema["patternProperties"][key] = self.get_ref(
+                    "schema", schema["patternProperties"][key]
+                )
+                self._resolve_refs_in_schema(schema["patternProperties"][key])
 
     def _resolve_refs_in_parameter_or_header(self, parameter_or_header) -> None:
         self._resolve_schema(parameter_or_header)

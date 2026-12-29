@@ -549,6 +549,32 @@ class TestComponents(RefsSchemaTestMixin):
         assert "Pet_2" in schemas
         assert schemas["Pet_2"]["properties"] == self.properties
 
+    def test_schema_additional_properties_ref(self, spec):
+        spec.components.schema("Pet", {"type": "object"}, lazy=True)
+        spec.components.schema(
+            "PetMap",
+            {
+                "type": "object",
+                "additionalProperties": "Pet",
+                "patternProperties": {"^x-": "Pet"},
+            },
+        )
+        schemas = get_schemas(spec)
+        # Referencing the lazy schema registers it
+        assert "Pet" in schemas
+        assert schemas["PetMap"]["additionalProperties"] == build_ref(
+            spec, "schema", "Pet"
+        )
+        assert schemas["PetMap"]["patternProperties"]["^x-"] == build_ref(
+            spec, "schema", "Pet"
+        )
+
+    def test_schema_additional_properties_bool(self, spec):
+        spec.components.schema(
+            "Strict", {"type": "object", "additionalProperties": False}
+        )
+        assert get_schemas(spec)["Strict"]["additionalProperties"] is False
+
     def test_response_lazy(self, spec):
         response_1 = {"description": "Response 1"}
         response_2 = {"description": "Response 2"}
