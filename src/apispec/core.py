@@ -550,6 +550,8 @@ class APISpec:
                 path = ret
         if not path:
             raise APISpecError("Path template is not specified.")
+        if not path.startswith("/"):
+            raise APISpecError(f"Path template must start with '/': {path!r}")
 
         # Execute operation helpers
         for plugin in self.plugins:
