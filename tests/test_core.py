@@ -791,6 +791,10 @@ class TestPath(RefsSchemaTestMixin):
         with pytest.raises(APISpecError, match=message):
             spec.path()
 
+    def test_path_without_leading_slash_raises_error(self, spec):
+        with pytest.raises(APISpecError, match="must start with"):
+            spec.path(path="users")
+
     def test_path_summary_description(self, spec):
         summary = "Operations on a Pet"
         description = "Operations on a Pet identified by its ID"
